@@ -1,29 +1,31 @@
-name: Run SaaS Factory Agent
+name: Run CreatorHub Factory
 
 on:
-  workflow_dispatch: # Ti permette di lanciarlo manualmente quando vuoi
-  schedule:
-    - cron: '0 9 * * 1' # Si esegue automaticamente ogni lunedì alle 9:00
+  workflow_dispatch: # Manual only; never overwrite the reviewed app on a schedule
+
+permissions:
+  contents: write
 
 jobs:
   build-and-commit:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout del codice
+      - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Configurazione Python
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-
-      - name: Esecuzione dello sciame di agenti
+          python-version: '3.11'
+      - name: Run factory log
         run: python agent_orchestrator.py
-
-      - name: Salva e aggiorna le modifiche nel repository
+      - name: Commit log only
         run: |
-          git config --global user.name "SaaS-Bot"
-          git config --global user.email "bot@github.com"
-          git add public/index.html agent_log.md
-          git commit -m "Automated SaaS build: update code & logs" || exit 0
-          git push
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add agent_log.md
+          if git diff --cached --quiet; then
+            echo "No log changes to commit."
+          else
+            git commit -m "Update CreatorHub factory execution log"
+            git push
+          fi
