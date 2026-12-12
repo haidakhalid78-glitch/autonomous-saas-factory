@@ -118,15 +118,27 @@ def subagent_product_architect(niche_name):
     return html_code
 
 def main():
-    print("=== AVVIO SISTEMA MULTI-AGENTE (MULTI-SAAS HUB) ===")
+    print("=== CREATORHUB FACTORY ===")
     niche = subagent_trend_scraper()
-    saas_html = subagent_product_architect(niche)
-    
-    log_to_file("public/index.html", saas_html)
-    
-    report = f"# Multi-SaaS Hub Execution Log\n- Data: {datetime.datetime.now()}\n- Focus: {niche}\n- Status: Hub aggiornato con 3 tool integrati."
+
+    # Keep the reviewed public app intact by default. Regeneration is an explicit opt-in.
+    if os.environ.get("FORCE_REGENERATE") == "1":
+        saas_html = subagent_product_architect(niche)
+        log_to_file("public/index.html", saas_html)
+        app_status = "Legacy app template regenerated (review before publishing)."
+    else:
+        app_status = "Reviewed public/index.html preserved; no generated overwrite."
+
+    report = (
+        "# CreatorHub Factory Execution Log\n"
+        f"- Date: {datetime.datetime.now().isoformat(timespec='seconds')}\n"
+        f"- Focus: {niche}\n"
+        f"- Status: {app_status}\n"
+        "- Note: this script does not research live demand, publish to hosting, or collect payments.\n"
+    )
     log_to_file("agent_log.md", report)
-    print("=== PROCESSO COMPLETATO ===")
+    print(app_status)
+
 
 if __name__ == "__main__":
     main()
