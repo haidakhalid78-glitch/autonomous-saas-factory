@@ -1,99 +1,70 @@
-<!DOCTYPE html>
-<html lang="it">
+<!doctype html>
+<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CreatorHub Studio - Tool Gratuiti per Creator e Shop</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-        .wrapper { max-width: 600px; width: 100%; }
-        header { text-align: center; margin-bottom: 2rem; }
-        h1 { font-size: 2rem; color: #38bdf8; margin-bottom: 0.5rem; }
-        header p { color: #94a3b8; font-size: 0.95rem; }
-        
-        .card { background: #1e293b; padding: 1.5rem; border-radius: 14px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); margin-bottom: 1.5rem; border: 1px solid #334155; }
-        .card h2 { font-size: 1.25rem; color: #f8fafc; margin-top: 0; margin-bottom: 0.5rem; }
-        .card p { font-size: 0.85rem; color: #94a3b8; margin-bottom: 1rem; }
-        
-        input, textarea { width: 100%; padding: 0.75rem; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; resize: vertical; min-height: 70px; margin-bottom: 0.8rem; font-size: 0.95rem; }
-        button { width: 100%; padding: 0.8rem; background: #0284c7; color: white; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: bold; cursor: pointer; transition: background 0.2s; }
-        button:hover { background: #0369a1; }
-        
-        .output { margin-top: 1rem; display: none; padding: 1rem; border-radius: 8px; background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; font-size: 0.95rem; word-wrap: break-word; }
-        
-        .monetization-box { text-align: center; margin-top: 2rem; padding: 1.5rem; border-top: 1px solid #334155; font-size: 0.85rem; color: #94a3b8; }
-        .donate-btn { display: inline-block; margin-top: 0.5rem; padding: 0.6rem 1.2rem; background: #10b981; color: white; border-radius: 6px; text-decoration: none; font-weight: bold; transition: background 0.2s; }
-        .donate-btn:hover { background: #059669; }
-        .affiliate-link { color: #38bdf8; text-decoration: none; display: block; margin-top: 0.8rem; }
-        .affiliate-link:hover { text-decoration: underline; }
-    </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="CreatorHub Studio : outils gratuits pour préparer des contenus et tester des idées de produits.">
+<title>CreatorHub Studio — Outils gratuits pour créateurs</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#162238;--line:#2b3b56;--text:#f3f7ff;--muted:#a9b8cf;--blue:#38bdf8;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b31);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{width:min(960px,calc(100% - 32px));margin:48px auto}header{text-align:center;margin-bottom:28px}h1{font-size:clamp(2rem,6vw,3.3rem);margin:8px 0;color:var(--blue)}header p{color:var(--muted);max-width:650px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 14px 40px #0003}
+h2{font-size:1.15rem;margin:0 0 8px}p{color:var(--muted)}label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#0b1425;color:var(--text);font:inherit}
+textarea{min-height:100px;resize:vertical}button{border:0;border-radius:10px;padding:11px 15px;background:#0284c7;color:white;font-weight:700;cursor:pointer;margin-top:12px}button:hover{background:#0369a1}
+.output{display:none;margin-top:14px;padding:14px;border:1px solid #36506e;border-radius:10px;background:#0b1425;white-space:pre-wrap;overflow-wrap:anywhere;color:#e8f4ff}
+.note{font-size:13px;border-left:3px solid var(--green);padding-left:12px;margin-top:22px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
+</style>
 </head>
 <body>
-    <div class="wrapper">
-        <header>
-            <h1>⚡ CreatorHub Studio</h1>
-            <p>Suite di strumenti gratuiti al 100% per creator digitali, e-commerce e social media.</p>
-        </header>
-
-        <!-- Tool 1: Generatore Grafico Rapido -->
-        <div class="card">
-            <h2>🎨 1. QuickPrint Studio</h2>
-            <p>Crea al volo grafiche o testi promozionali per i tuoi post.</p>
-            <textarea id="textInput" placeholder="Inserisci il testo o l'offerta speciale..."></textarea>
-            <button onclick="generateGraphics()">Genera Grafica</button>
-            <div id="preview1" class="output"></div>
-        </div>
-
-        <!-- Tool 2: Generatore di Hashtag Virali -->
-        <div class="card">
-            <h2>🚀 2. TikTok Tag Generator</h2>
-            <p>Ottieni hashtag strategici per aumentare la visibilità dei tuoi video.</p>
-            <input type="text" id="tagInput" placeholder="Es: moda estiva, ecommerce, outfit...">
-            <button onclick="generateTags()">Genera Hashtag</button>
-            <div id="preview2" class="output"></div>
-        </div>
-
-        <!-- Tool 3: Validatore Rapido di Idee -->
-        <div class="card">
-            <h2>💡 3. Idea Booster</h2>
-            <p>Verifica subito il potenziale di un'idea di business o side-hustle.</p>
-            <input type="text" id="ideaInput" placeholder="Es: Vendere cover per telefono personalizzate...">
-            <button onclick="boostIdea()">Analizza Idea</button>
-            <div id="preview3" class="output"></div>
-        </div>
-
-        <div class="monetization-box">
-            <p>Ti piacciono questi tool gratuiti?</p>
-            <a href="https://www.buymeacoffee.com" target="_blank" class="donate-btn">☕ Offrimi un caffè</a>
-            <a href="https://netlify.com" target="_blank" class="affiliate-link">✨ Scopri la piattaforma cloud consigliata per i tuoi progetti</a>
-        </div>
-    </div>
-
-    <script>
-        function generateGraphics() {
-            const val = document.getElementById('textInput').value;
-            const out = document.getElementById('preview1');
-            if(!val.trim()) { alert('Inserisci un testo!'); return; }
-            out.style.display = 'block';
-            out.innerHTML = "✨ " + val + " ✨<br><small style='color:#f8fafc; opacity:0.8;'>Generato con QuickPrint Studio</small>";
-        }
-
-        function generateTags() {
-            const val = document.getElementById('tagInput').value;
-            const out = document.getElementById('preview2');
-            if(!val.trim()) { alert('Inserisci una keyword!'); return; }
-            out.style.display = 'block';
-            out.innerHTML = "🔥 #"+val.replace(/\s+/g, '') + " #viral #sidehustle #trending #creator #italia #shoponline #business";
-        }
-
-        function boostIdea() {
-            const val = document.getElementById('ideaInput').value;
-            const out = document.getElementById('preview3');
-            if(!val.trim()) { alert('Inserisci un\'idea!'); return; }
-            out.style.display = 'block';
-            out.innerHTML = "🎯 Potenziale alto se abbinato a brevi video dimostrativi e traffico organico da TikTok!";
-        }
-    </script>
-</body>
-</html>
+<main class="wrap">
+<header><div>⚡ CREATOR TOOLS</div><h1>CreatorHub Studio</h1><p>Trois outils simples pour préparer vos contenus et examiner une idée de produit. Les résultats sont des suggestions, pas des promesses de viralité ou de revenus.</p></header>
+<section class="grid">
+<article class="card">
+<h2>🎨 1. Carte de publication</h2><p>Transformez votre message en texte propre, prêt à copier ou à imprimer.</p>
+<label for="copyInput">Votre message</label><textarea id="copyInput" maxlength="1200" placeholder="Écrivez votre offre ou votre message..."></textarea>
+<button id="makeCard">Préparer la carte</button><div id="cardOutput" class="output" aria-live="polite"></div>
+</article>
+<article class="card">
+<h2>🏷️ 2. Générateur de hashtags</h2><p>Crée une liste de hashtags à partir de vos mots-clés. Vérifiez leur pertinence avant publication.</p>
+<label for="tagInput">Sujet de la publication</label><input id="tagInput" maxlength="120" placeholder="Ex. mode été, café Marrakech, beauté">
+<button id="makeTags">Générer</button><div id="tagOutput" class="output" aria-live="polite"></div>
+</article>
+<article class="card">
+<h2>💡 3. Premier test d'idée</h2><p>Un petit contrôle heuristique pour repérer les informations manquantes avant une vraie validation client.</p>
+<label for="ideaInput">Décrivez votre idée</label><textarea id="ideaInput" maxlength="1200" placeholder="Pour quel client ? Quel problème ? Quelle solution ?"></textarea>
+<button id="checkIdea">Évaluer les éléments</button><div id="ideaOutput" class="output" aria-live="polite"></div>
+</article>
+</section>
+<p class="note">Limites : aucun outil n'interroge des données de marché en direct, ne garantit la portée d'un post ou ne prédit les ventes. Les liens de paiement et d'affiliation ne sont pas configurés : cette version ne génère aucun revenu automatiquement.</p>
+<footer>CreatorHub Studio · Outils gratuits · © 2026</footer>
+</main>
+<script>
+const show=(id,text)=>{const el=document.getElementById(id);el.textContent=text;el.style.display='block';};
+document.getElementById('makeCard').addEventListener('click',()=>{
+ const value=document.getElementById('copyInput').value.trim();
+ if(!value){alert('Ajoutez un message.');return;}
+ show('cardOutput',value+'\n\n— Préparé avec CreatorHub Studio');
+});
+document.getElementById('makeTags').addEventListener('click',()=>{
+ const value=document.getElementById('tagInput').value.trim();
+ if(!value){alert('Ajoutez un sujet.');return;}
+ const words=value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2);
+ const tags=[...new Set(words)].slice(0,8).map(w=>'#'+w);
+ show('tagOutput',(tags.length?tags.join(' '):'Ajoutez des mots-clés plus précis.')+'\n\nAstuce : choisissez uniquement les hashtags réellement liés à votre contenu.');
+});
+document.getElementById('checkIdea').addEventListener('click',()=>{
+ const value=document.getElementById('ideaInput').value.trim();
+ if(value.length<20){alert('Décrivez l’idée en au moins 20 caractères.');return;}
+ const checks=[
+  ['Client cible',/client|clients|pour les|destiné|destinee|cible|audience|salon|commerce|freelance/i.test(value)],
+  ['Problème précis',/problème|probleme|difficulté|difficulte|perte|temps|coût|cout|besoin/i.test(value)],
+  ['Solution',/application|outil|service|plateforme|solution|produit|guide|formation/i.test(value)],
+  ['Résultat attendu',/gagner|réduire|reduire|augmenter|simplifier|automatiser|économiser|economiser/i.test(value)]
+ ];
+ const score=checks.filter(x=>x[1]).length;
+ show('ideaOutput','Clarté du descriptif : '+score+'/4\n'+checks.map(x=>(x[1]?'✓ ':'○ ')+x[0]).join('\n')+'\n\nCe contrôle vérifie seulement la présence de certains éléments dans le texte. Il ne mesure pas la demande du marché ni la volonté de payer.');
+});
+</script>
+</body></html>
