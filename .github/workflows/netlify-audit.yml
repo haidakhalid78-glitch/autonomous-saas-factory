@@ -1,0 +1,72 @@
+name: Netlify portfolio audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Audit Netlify sites
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          GH_STEP_SUMMARY: ${{ github.step_summary }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NETLIFY_AUTH_TOKEN:-}" ]; then
+            echo "## Netlify audit — configuration required" >> "$GH_STEP_SUMMARY"
+            echo "Add the repository Actions secret NETLIFY_AUTH_TOKEN. Never put the token in source code." >> "$GH_STEP_SUMMARY"
+            exit 1
+          fi
+
+          python - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          token = os.environ["NETLIFY_AUTH_TOKEN"]
+          summary = os.environ["GH_STEP_SUMMARY"]
+          headers = {"Authorization": f"Bearer {token}", "User-Agent": "portfolio-netlify-audit"}
+          def get(url):
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  return json.load(response)
+          try:
+              sites = get("https://api.netlify.com/api/v1/sites?per_page=100")
+          except Exception as exc:
+              open(summary, "a").write("## Netlify audit — API error\n\n" + str(exc) + "\n")
+              sys.exit(1)
+          rows = []
+          for site in sites:
+              name = site.get("name") or site.get("id", "unknown")
+              url = site.get("ssl_url") or site.get("url") or ""
+              state = "unknown"
+              deploy_id = ""
+              try:
+                  deploys = get(f"https://api.netlify.com/api/v1/sites/{site['id']}/deploys?per_page=1")
+                  if deploys:
+                      state = deploys[0].get("state", "unknown")
+                      deploy_id = deploys[0].get("id", "")
+              except Exception as exc:
+                  state = "API error: " + str(exc)[:120]
+              http = "not tested"
+              if url:
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent":"Netlify-portfolio-audit"})
+                      with urllib.request.urlopen(req, timeout=20) as response:
+                          http = str(response.status)
+                  except urllib.error.HTTPError as exc:
+                      http = str(exc.code)
+                  except Exception:
+                      http = "unreachable"
+              rows.append((name, state, http, url, deploy_id))
+          lines = ["## Netlify portfolio audit", "", f"Sites found: **{len(rows)}**", "",
+                   "| Site | Latest deploy | Public URL HTTP | URL |", "|---|---|---:|---|"]
+          for name, state, http, url, deploy_id in rows:
+              lines.append(f"| {name} | {state} | {http} | {url} |")
+          lines += ["", "This report checks deploy state and public HTTP response; it does not verify purchases or revenue."]
+          with open(summary, "a") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
